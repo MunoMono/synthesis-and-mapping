@@ -6,6 +6,7 @@ import Crumb from "../components/Crumb.jsx";
 import { TransformWrapper, TransformComponent } from "react-zoom-pan-pinch";
 import diagrams from "../data/diagrams.json";
 import { marked } from "marked";
+import DOMPurify from "dompurify";
 
 // Asset resolution
 const assetUrls = import.meta.glob("../assets/**/*.{svg,png,jpg,jpeg,webp}", {
@@ -70,7 +71,9 @@ export default function Diagram() {
 
   const fileUrl = resolveDiagramUrl(entry);
   const annotationMd = resolveAnnotationMd(entry);
-  const annotationHtml = annotationMd ? marked.parse(annotationMd) : null;
+  const annotationHtml = annotationMd
+    ? DOMPurify.sanitize(marked.parse(annotationMd), { USE_PROFILES: { html: true } })
+    : null;
   const fileNameGuess = entry.file || `${entry.slug}.svg`;
   const ext = getExtFromName(fileNameGuess);
   const isSvg = ext === "svg";
